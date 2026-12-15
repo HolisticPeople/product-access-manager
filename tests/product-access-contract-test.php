@@ -130,8 +130,8 @@ pam_test( 'plugin header and constant versions match release version', function 
         throw new RuntimeException( 'Plugin header version was not found.' );
     }
 
-    pam_assert_same( '2.15.2', $matches[1], 'Plugin header should use release version.' );
-    pam_assert_same( '2.15.2', PAM_VERSION, 'PAM_VERSION should use release version.' );
+    pam_assert_same( '2.16.0', $matches[1], 'Plugin header should use release version.' );
+    pam_assert_same( '2.16.0', PAM_VERSION, 'PAM_VERSION should use release version.' );
     pam_assert_same( $matches[1], PAM_VERSION, 'Plugin header Version and PAM_VERSION should match.' );
 } );
 
