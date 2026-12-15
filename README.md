@@ -1,6 +1,6 @@
 # Product Access Manager
 
-**Version:** 2.15.2
+**Version:** 2.16.0
 **Status:** Production Ready ✅  
 **WordPress:** 5.8+  
 **WooCommerce:** 6.0+  
@@ -304,7 +304,10 @@ product-access-manager/
 
 ## Version History
 
-### v2.15.2 (Current)
+### v2.16.0 (Current)
+- FiboSearch filter loads the restricted list only when a visitor first reaches for the search box (hover, focus, tap, key), not on every page load. Removes one admin-ajax call (about 1 s) per page view.
+
+### v2.15.2
 - ✅ Declared compatibility with WooCommerce High-Performance Order Storage (HPOS)
 - ✅ Added regression coverage for the WooCommerce feature declaration
 
