@@ -1,6 +1,10 @@
 /**
  * Product Access Manager - FiboSearch Dropdown Filtering
- * Version: 2.5.0
+ * Version: 2.16.0
+ *
+ * 2.16.0: the restricted list is fetched only when a visitor first reaches
+ * for the search box (hover, focus, tap or key), never on page load. This
+ * removes one admin-ajax call (about 1 s) from every page view.
  * 
  * Filters ONLY FiboSearch dropdown results (AJAX suggestions).
  * Search results page is handled server-side via pre_get_posts.
@@ -52,7 +56,16 @@
     
     // Filter FiboSearch results
     function pamFilterFiboResults() {
-        if (pamRestrictedProducts === null || pamRestrictedProducts.length === 0) {
+        if (pamRestrictedProducts === null) {
+            // Suggestions showed up before the list was asked for: ask now.
+            // The success handler runs this filter again. Without visible
+            // suggestions (e.g. FiboSearch building its form on load) do nothing.
+            if ($('.dgwt-wcas-suggestion, .dgwt-wcas-details-inner').length) {
+                pamFetchRestrictedProducts();
+            }
+            return;
+        }
+        if (pamRestrictedProducts.length === 0) {
             return;
         }
         
@@ -188,7 +201,15 @@
     
     // Initialize
     $(document).ready(function() {
-        pamFetchRestrictedProducts();
+        // Lazy load: fetch the restricted list the first time a visitor
+        // reaches for a search box, not on page load. Delegated so search
+        // forms rendered later (mobile overlay, header layers) are covered.
+        var pamSearchSelector = '.dgwt-wcas-search-wrapp, .dgwt-wcas-search-input, .js-dgwt-wcas-enable-mobile-form, .dgwt-wcas-search-icon';
+        var pamLazyEvents = 'mouseover.pamLazy focusin.pamLazy pointerdown.pamLazy touchstart.pamLazy keydown.pamLazy';
+        $(document).on(pamLazyEvents, pamSearchSelector, function() {
+            $(document).off('.pamLazy');
+            pamFetchRestrictedProducts();
+        });
         
         // Watch for dropdown results using MutationObserver
         var observer = new MutationObserver(function() {
