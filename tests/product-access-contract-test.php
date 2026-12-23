@@ -33,6 +33,13 @@ function add_action( $hook_name, $callback = null, $priority = 10, $accepted_arg
     $GLOBALS['pam_test_actions'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
 }
 function add_filter() {}
+function get_transient( $key ) {
+    return array_key_exists( $key, $GLOBALS['pam_test_transients'] ?? array() ) ? $GLOBALS['pam_test_transients'][ $key ] : false;
+}
+function set_transient( $key, $value, $expiration = 0 ) {
+    $GLOBALS['pam_test_transients'][ $key ] = $value;
+    return true;
+}
 function plugin_dir_path( $file ) {
     return dirname( $file ) . '/';
 }
@@ -130,8 +137,8 @@ pam_test( 'plugin header and constant versions match release version', function 
         throw new RuntimeException( 'Plugin header version was not found.' );
     }
 
-    pam_assert_same( '2.16.0', $matches[1], 'Plugin header should use release version.' );
-    pam_assert_same( '2.16.0', PAM_VERSION, 'PAM_VERSION should use release version.' );
+    pam_assert_same( '2.17.0', $matches[1], 'Plugin header should use release version.' );
+    pam_assert_same( '2.17.0', PAM_VERSION, 'PAM_VERSION should use release version.' );
     pam_assert_same( $matches[1], PAM_VERSION, 'Plugin header Version and PAM_VERSION should match.' );
 } );
 
@@ -209,6 +216,16 @@ pam_test( 'access unknown renders fail-soft and defers purchase state', function
     pam_assert_same( 'show_fail_soft', $composition['page_visibility'], 'Unknown access should render fail-soft.' );
     pam_assert_same( 'unknown', $composition['purchase_state'], 'Unknown downstream truth should remain unknown.' );
     pam_assert_same( 'WooCommerce/HP-Inventory/HP-Checkout', $composition['purchase_owner'], 'Unknown purchase state should stay downstream-owned.' );
+} );
+
+pam_test( 'restricted products are excluded from the Yoast sitemap, existing exclusions kept', function () {
+    set_transient( 'pam_all_restricted_products', array( 301, 202 ) );
+    $ids = pam_exclude_restricted_from_sitemap( array( 5, 202 ) );
+    sort( $ids );
+    pam_assert_same( array( 5, 202, 301 ), $ids, 'Sitemap exclusion should merge restricted IDs without duplicates.' );
+    set_transient( 'pam_all_restricted_products', array() );
+    pam_assert_same( array( 5 ), pam_exclude_restricted_from_sitemap( array( 5 ) ), 'No restricted products should leave the list unchanged.' );
+    pam_assert_same( array(), pam_exclude_restricted_from_sitemap( null ), 'A non-array input should be handled fail-soft.' );
 } );
 
 echo 'Product Access Manager contract tests passed.' . PHP_EOL;

@@ -1,6 +1,6 @@
 # Product Access Manager
 
-**Version:** 2.16.0
+**Version:** 2.17.0
 **Status:** Production Ready ✅  
 **WordPress:** 5.8+  
 **WooCommerce:** 6.0+  
@@ -9,6 +9,10 @@
 ACF-based product access control for WooCommerce with high-performance caching and complete display integration.
 
 ---
+
+## Changes in 2.17.0
+
+- Restricted products (for example the Vimergy catalog) are now left out of the Yoast XML sitemap. Guests and search engines get a 404 on them, so listing them only produced "submitted URL not found" errors in Search Console and Bing. Access rules are unchanged.
 
 ## What It Does
 
