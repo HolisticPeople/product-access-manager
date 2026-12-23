@@ -3,7 +3,7 @@
  * Plugin Name: Product Access Manager
  * Plugin URI: 
  * Description: ACF-based product access control with session-based caching. Auto-detects restricted catalogs, uses fast post__not_in exclusion. HP and DCG catalogs public.
- * Version: 2.16.0
+ * Version: 2.17.0
  * Author: Amnon Manneberg
  * Author URI: 
  * Requires at least: 5.8
@@ -47,7 +47,7 @@ function pam_declare_hpos_compatibility() {
 add_action( 'before_woocommerce_init', 'pam_declare_hpos_compatibility' );
 
 // Define plugin constants
-define( 'PAM_VERSION', '2.16.0' );
+define( 'PAM_VERSION', '2.17.0' );
 define( 'PAM_PLUGIN_FILE', __FILE__ );
 define( 'PAM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -296,6 +296,9 @@ add_action( 'init', function () {
     
     // Single product page protection
     add_action( 'template_redirect', 'pam_protect_single_product' );
+
+    // Search engines: restricted products 404 for guests, so keep them out of the Yoast sitemap
+    add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'pam_exclude_restricted_from_sitemap' );
     
     // Query filters (reveal restricted products to authorized users)
     add_action( 'pre_get_posts', 'pam_modify_query', 5 ); // Priority 5 - run early
@@ -975,6 +978,28 @@ function pam_protect_single_product() {
         }
         exit;
     }
+}
+
+/**
+ * Keep restricted products out of the Yoast XML sitemap.
+ *
+ * Guests (and search engines) get a 404 on these pages, so listing them
+ * only produces "submitted URL not found" errors in Search Console and Bing.
+ * Fail-soft: on any problem the original list is returned unchanged.
+ *
+ * @param array $ids Post IDs Yoast already excludes
+ * @return array Post IDs to exclude
+ */
+function pam_exclude_restricted_from_sitemap( $ids ) {
+    $ids = is_array( $ids ) ? $ids : array();
+    if ( ! function_exists( 'pam_get_all_restricted_products_cached' ) ) {
+        return $ids;
+    }
+    $restricted = pam_get_all_restricted_products_cached();
+    if ( empty( $restricted ) || ! is_array( $restricted ) ) {
+        return $ids;
+    }
+    return array_values( array_unique( array_map( 'intval', array_merge( $ids, $restricted ) ) ) );
 }
 
 // ============================================================================
